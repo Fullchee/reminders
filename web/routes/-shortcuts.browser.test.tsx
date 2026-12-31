@@ -142,3 +142,11 @@ it("shows the shortcut on each button", async () => {
 
   expect(shown).toStrictEqual(["A", "R", "F", "D", "S"].map((key) => [`Control+${key}`, keysLabel(key)]));
 });
+
+it("logs no conflict between a button and the blocked browser shortcuts", async () => {
+  const warn = vi.spyOn(console, "warn");
+  await open();
+
+  expect(warn).not.toHaveBeenCalled();
+  warn.mockRestore();
+});

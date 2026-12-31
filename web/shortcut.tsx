@@ -20,7 +20,12 @@ export function useShortcut<T extends HTMLElement>(name?: ShortcutName) {
     name === undefined ? [] : [{ hotkey: SHORTCUTS[name], callback: () => ref.current?.click() }],
     // The library would otherwise run the action again and again while the owner holds the keys.
     // Behind an open dialog, the button can't be clicked either.
-    { requireReset: true, enabled: () => document.querySelector("dialog[open]") === null },
+    // useBlockedBrowserShortcuts always holds the same keys, so a shared key is not a conflict.
+    {
+      requireReset: true,
+      enabled: () => document.querySelector("dialog[open]") === null,
+      conflictBehavior: "allow",
+    },
   );
 
   return { ref, "aria-keyshortcuts": name && SHORTCUTS[name] };
