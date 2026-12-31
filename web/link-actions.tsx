@@ -67,7 +67,8 @@ function DeleteButton({ link }: { link: Link }) {
     <>
       <Button
         onClick={() => {
-          remove.reset();
+          // A reset would drop the running delete, and its result with it.
+          if (!remove.isPending) remove.reset();
           dialog.current?.showModal();
         }}
       >

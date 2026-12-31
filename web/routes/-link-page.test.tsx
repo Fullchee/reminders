@@ -511,6 +511,21 @@ describe("Delete button", () => {
     expect(deleted).toHaveBeenCalledOnce();
   });
 
+  it("shows another link when the owner opens the dialog again during the delete", async () => {
+    const answer = Promise.withResolvers<Response>();
+    answers["DELETE /api/links/1"] = () => answer.promise;
+    answers["/api/links/random"] = () => Response.json({ link: VIDEO });
+    await openLink({});
+    click("Delete");
+    click("Delete link");
+    await screen.findByText("Deleting…");
+    click("Cancel");
+    click("Delete");
+    answer.resolve(new Response(null, { status: 204 }));
+
+    expect(await screen.findByRole("heading", { name: "A video" })).toBeDefined();
+  });
+
   it("shows an error and keeps the link when the request fails", async () => {
     answers["DELETE /api/links/1"] = unreachable;
     await openLink({});
