@@ -10,33 +10,43 @@
 
 import { Route as rootRouteImport } from "./routes/__root.tsx";
 import { Route as IndexRouteImport } from "./routes/index.tsx";
+import { Route as LinkLinkIdRouteImport } from "./routes/link/$linkId.tsx";
 
 const IndexRoute = IndexRouteImport.update({
   id: "/",
   path: "/",
   getParentRoute: () => rootRouteImport,
 } as any);
+const LinkLinkIdRoute = LinkLinkIdRouteImport.update({
+  id: "/link/$linkId",
+  path: "/link/$linkId",
+  getParentRoute: () => rootRouteImport,
+} as any);
 
 export interface FileRoutesByFullPath {
   "/": typeof IndexRoute;
+  "/link/$linkId": typeof LinkLinkIdRoute;
 }
 export interface FileRoutesByTo {
   "/": typeof IndexRoute;
+  "/link/$linkId": typeof LinkLinkIdRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
   "/": typeof IndexRoute;
+  "/link/$linkId": typeof LinkLinkIdRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
-  fullPaths: "/";
+  fullPaths: "/" | "/link/$linkId";
   fileRoutesByTo: FileRoutesByTo;
-  to: "/";
-  id: "__root__" | "/";
+  to: "/" | "/link/$linkId";
+  id: "__root__" | "/" | "/link/$linkId";
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute;
+  LinkLinkIdRoute: typeof LinkLinkIdRoute;
 }
 
 declare module "@tanstack/react-router" {
@@ -48,11 +58,19 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof IndexRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    "/link/$linkId": {
+      id: "/link/$linkId";
+      path: "/link/$linkId";
+      fullPath: "/link/$linkId";
+      preLoaderRoute: typeof LinkLinkIdRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  LinkLinkIdRoute: LinkLinkIdRoute,
 };
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

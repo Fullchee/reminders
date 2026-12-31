@@ -271,6 +271,21 @@ describe("a random link", () => {
 
     await expect(read("/links/random")).resolves.toStrictEqual({ link });
   });
+
+  it("is never the excepted link while there is another one", async () => {
+    const seen = await add();
+    const other = await add(VIDEO);
+
+    const answers = await Promise.all(Array.from({ length: 20 }, () => read(`/links/random?except=${seen.id}`)));
+
+    expect(answers).toStrictEqual(answers.map(() => ({ link: other })));
+  });
+
+  it("is the excepted link when it is the only one", async () => {
+    const link = await add();
+
+    await expect(read(`/links/random?except=${link.id}`)).resolves.toStrictEqual({ link });
+  });
 });
 
 it("lists each keyword once, in alphabetical order", async () => {

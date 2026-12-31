@@ -1,15 +1,20 @@
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
-import { healthSchema } from "#core/health.ts";
-import { getJson } from "#web/api.ts";
+import { Navigate, createFileRoute } from "@tanstack/react-router";
+import { fetchRandomLink } from "#web/links.ts";
 
 export const Route = createFileRoute("/")({ component: Home });
 
 function Home() {
-  const health = useQuery({ queryKey: ["health"], queryFn: () => getJson("/api/health", healthSchema) });
+  const random = useQuery({
+    queryKey: ["random-link"],
+    queryFn: ({ client }) => fetchRandomLink(client),
+    // Each visit shows a new link.
+    gcTime: 0,
+  });
 
-  if (health.isPending) return <p>Checking the connection…</p>;
-  if (health.isError) return <p role="alert">{health.error.message}</p>;
+  if (random.isPending) return <output>Finding a link…</output>;
+  if (random.isError) return <p role="alert">{random.error.message}</p>;
+  if (random.data === null) return <p>No links yet.</p>;
 
-  return <p>Connected to the database.</p>;
+  return <Navigate to="/link/$linkId" params={{ linkId: random.data.id }} replace />;
 }

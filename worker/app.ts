@@ -28,7 +28,7 @@ export async function handleRequest(request: Request, env: Env, services: Servic
     case "GET /api/links":
       return searchLinks(env, searchParams.get("q") ?? "");
     case "GET /api/links/random":
-      return getRandomLink(env);
+      return getRandomLink(env, Number(searchParams.get("except")));
     case "POST /api/links":
       return addLink(request, env, services);
     case "GET /api/links/:id":

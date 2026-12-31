@@ -76,8 +76,11 @@ export async function getLink(env: Env, id: number) {
   return linkResponse(await linkById(env, id));
 }
 
-export async function getRandomLink(env: Env) {
-  const row = await env.DB.prepare("SELECT * FROM links ORDER BY random() LIMIT 1").first<LinkRow>();
+/** Returns the excepted link only when there is no other one. */
+export async function getRandomLink(env: Env, exceptId: number) {
+  const row = await env.DB.prepare("SELECT * FROM links ORDER BY id = ?, random() LIMIT 1")
+    .bind(exceptId)
+    .first<LinkRow>();
 
   return Response.json({ link: row && toLink(row) } satisfies RandomLink);
 }
