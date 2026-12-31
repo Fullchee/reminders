@@ -289,7 +289,7 @@ describe("edit form", () => {
     );
     expect(field("Title").value).toBe("New title");
     expect(field("Notes").value).toBe("New notes");
-    expect(field("Add a keyword").value).toBe("calm");
+    expect(formKeywords()).toContain("Remove Calm");
     expect(screen.getByRole("heading", { name: "An article" })).toBeDefined();
   });
 
@@ -308,6 +308,21 @@ describe("edit form", () => {
     await waitFor(() => expect(screen.queryByText("Saving…")).toBeNull());
     expect(field("Notes").value).toBe("First and second");
     expect(screen.queryByText("Saved")).toBeNull();
+  });
+
+  it("keeps the typed keyword when the owner removes another one during a save", async () => {
+    const answer = Promise.withResolvers<Response>();
+    answers["PUT /api/links/1"] = () => answer.promise;
+    await openLink({});
+    type("Add a keyword", "calm");
+    click("Save");
+    await screen.findByText("Saving…");
+    click("Remove Work");
+    answer.resolve(Response.json({ ...ARTICLE, keywords: ["Work", "Health", "Calm"] }));
+
+    expect(await article().findByText("Calm")).toBeDefined();
+    await waitFor(() => expect(screen.queryByText("Saving…")).toBeNull());
+    expect(formKeywords()).toStrictEqual(["Remove Health", "Remove Calm"]);
   });
 
   it("does not send a URL that the API refuses", async () => {

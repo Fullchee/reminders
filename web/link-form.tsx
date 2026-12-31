@@ -47,17 +47,25 @@ export function LinkForm({ label, saved, isUrlRequired, mutation, onSaved }: Lin
 
     if (save.isPending) return;
 
+    const submitted: Fields = {
+      ...fields,
+      keywords: withTypedKeyword(fields.keywords, fields.newKeyword, existingKeywords),
+      newKeyword: "",
+    };
+    // The typed keyword joins the list now, so a change to the list during the save keeps it.
+    edit({ keywords: submitted.keywords, newKeyword: "" });
+
     save.mutate(
       {
         title: fields.title,
         url: fields.url || null,
         startTime: fields.startTime === "" ? null : Number(fields.startTime),
-        keywords: withTypedKeyword(fields.keywords, fields.newKeyword, existingKeywords),
+        keywords: submitted.keywords,
         notes: fields.notes,
       },
       {
         onSuccess: (link) => {
-          setEdits((current) => editsSince(current, fields));
+          setEdits((current) => editsSince(current, submitted));
           onSaved?.(link);
         },
       },
