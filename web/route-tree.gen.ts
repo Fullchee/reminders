@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from "./routes/__root.tsx";
 import { Route as IndexRouteImport } from "./routes/index.tsx";
 import { Route as AddRouteImport } from "./routes/add.tsx";
+import { Route as SearchRouteImport } from "./routes/search.tsx";
 import { Route as LinkLinkIdRouteImport } from "./routes/link/$linkId.tsx";
 
 const IndexRoute = IndexRouteImport.update({
@@ -23,6 +24,11 @@ const AddRoute = AddRouteImport.update({
   path: "/add",
   getParentRoute: () => rootRouteImport,
 } as any);
+const SearchRoute = SearchRouteImport.update({
+  id: "/search",
+  path: "/search",
+  getParentRoute: () => rootRouteImport,
+} as any);
 const LinkLinkIdRoute = LinkLinkIdRouteImport.update({
   id: "/link/$linkId",
   path: "/link/$linkId",
@@ -32,30 +38,34 @@ const LinkLinkIdRoute = LinkLinkIdRouteImport.update({
 export interface FileRoutesByFullPath {
   "/": typeof IndexRoute;
   "/add": typeof AddRoute;
+  "/search": typeof SearchRoute;
   "/link/$linkId": typeof LinkLinkIdRoute;
 }
 export interface FileRoutesByTo {
   "/": typeof IndexRoute;
   "/add": typeof AddRoute;
+  "/search": typeof SearchRoute;
   "/link/$linkId": typeof LinkLinkIdRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
   "/": typeof IndexRoute;
   "/add": typeof AddRoute;
+  "/search": typeof SearchRoute;
   "/link/$linkId": typeof LinkLinkIdRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
-  fullPaths: "/" | "/add" | "/link/$linkId";
+  fullPaths: "/" | "/add" | "/search" | "/link/$linkId";
   fileRoutesByTo: FileRoutesByTo;
-  to: "/" | "/add" | "/link/$linkId";
-  id: "__root__" | "/" | "/add" | "/link/$linkId";
+  to: "/" | "/add" | "/search" | "/link/$linkId";
+  id: "__root__" | "/" | "/add" | "/search" | "/link/$linkId";
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute;
   AddRoute: typeof AddRoute;
+  SearchRoute: typeof SearchRoute;
   LinkLinkIdRoute: typeof LinkLinkIdRoute;
 }
 
@@ -75,6 +85,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AddRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    "/search": {
+      id: "/search";
+      path: "/search";
+      fullPath: "/search";
+      preLoaderRoute: typeof SearchRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     "/link/$linkId": {
       id: "/link/$linkId";
       path: "/link/$linkId";
@@ -88,6 +105,7 @@ declare module "@tanstack/react-router" {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AddRoute: AddRoute,
+  SearchRoute: SearchRoute,
   LinkLinkIdRoute: LinkLinkIdRoute,
 };
 export const routeTree = rootRouteImport

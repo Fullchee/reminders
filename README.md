@@ -1,6 +1,6 @@
 # Reminders
 
-Shows a random video, podcast or image that reminds the owner of who they want to be. It is being rebuilt: the site shows, adds, edits and deletes links, but can't search them yet.
+Shows a random video, podcast or image that reminds the owner of who they want to be. It is being rebuilt: the site shows, adds, edits, deletes and searches links.
 
 One Cloudflare Worker serves the site and its API, with a D1 (SQLite) database. The site uses React, TanStack Router, TanStack Query and Tailwind.
 

@@ -1,6 +1,6 @@
 import { mutationOptions, queryOptions } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
-import { keywordsSchema, linkSchema, randomLinkSchema } from "#core/link.ts";
+import { keywordsSchema, linkSchema, linksSchema, randomLinkSchema } from "#core/link.ts";
 import type { Link, LinkUpdate } from "#core/link.ts";
 import { getJson, sendDelete, sendJson } from "#web/api.ts";
 
@@ -15,6 +15,12 @@ export const linkQuery = (id: number) =>
     queryFn: () => getJson(`/api/links/${id}`, linkSchema),
     // A random link is already in the cache when its page opens.
     staleTime: 60_000,
+  });
+
+export const searchQuery = (text: string) =>
+  queryOptions({
+    queryKey: ["search", text],
+    queryFn: () => getJson(`/api/links?${new URLSearchParams({ q: text })}`, linksSchema),
   });
 
 export const keywordsQuery = queryOptions({

@@ -217,7 +217,9 @@ describe("link page", () => {
     fireEvent.error(image);
     await waitFor(() => expect(screen.queryByRole("img")).toBeNull());
     expect(screen.getByText("Couldn't load the image.")).toBeDefined();
-    expect(article().getByRole("link").getAttribute("href")).toBe("https://imgur.com/aBc123");
+    expect(article().getByRole("link", { name: "https://imgur.com/aBc123" }).getAttribute("href")).toBe(
+      "https://imgur.com/aBc123",
+    );
   });
 
   it('shows "No media" and a link for any other URL', async () => {
@@ -230,7 +232,7 @@ describe("link page", () => {
   });
 
   it('shows only "No media" for a link that has no URL', async () => {
-    await openLink({ url: null });
+    await openLink({ url: null, keywords: [] });
 
     expect(screen.getByText("No media")).toBeDefined();
     expect(article().queryByRole("link")).toBeNull();
@@ -569,5 +571,70 @@ describe("Copy URL button", () => {
     click("Copy URL");
 
     expect((await screen.findByRole("alert")).textContent).toBe("Couldn't copy the URL. Copy it from the URL field.");
+  });
+});
+
+describe("search box", () => {
+  it.each([
+    ["R&D #1", "?q=R%26D+%231"],
+    ["2020", "?q=2020"],
+    ['"calm"', "?q=%22calm%22"],
+  ])("searches for %s", async (text, search) => {
+    answers["/api/links/1"] = () => Response.json(ARTICLE);
+    answers[`/api/links${search}`] = () => Response.json([VIDEO]);
+    const router = open("/link/1");
+    fireEvent.change(await screen.findByRole("searchbox", { name: "Search links" }), { target: { value: text } });
+    click("Search");
+
+    expect(await screen.findByRole("link", { name: "A video" })).toBeDefined();
+    expect(router.state.location.href).toBe(`/search${search}`);
+    expect(screen.getByRole<HTMLInputElement>("searchbox").value).toBe(text);
+  });
+});
+
+describe("search page", () => {
+  it("shows the title, keywords, last accessed day and view count of each result, and opens the link", async () => {
+    answers["/api/links?q=article"] = () => Response.json([ARTICLE]);
+    answers["/api/links/1"] = () => Response.json(ARTICLE);
+    const router = open("/search?q=article");
+    const title = await screen.findByRole("link", { name: "An article" });
+
+    expect(screen.getByRole("link", { name: "Work" })).toBeDefined();
+    expect(screen.getByRole("link", { name: "Health" })).toBeDefined();
+    expect(screen.getByText("Last accessed today")).toBeDefined();
+    expect(screen.getByText("3 views")).toBeDefined();
+    fireEvent.click(title);
+    expect(await screen.findByRole("article")).toBeDefined();
+    expect(router.state.location.pathname).toBe("/link/1");
+  });
+
+  it('says "No results" when no link matches', async () => {
+    answers["/api/links?q=nothing"] = () => Response.json([]);
+    open("/search?q=nothing");
+
+    expect(await screen.findByText("No results")).toBeDefined();
+  });
+
+  it("shows the reason when the API refuses the request", async () => {
+    answers["/api/links?q=calm"] = () => Response.json({ error: "Sign in to use Reminders." }, { status: 401 });
+    open("/search?q=calm");
+
+    expect((await screen.findByRole("alert")).textContent).toBe("Sign in to use Reminders.");
+  });
+});
+
+describe("keyword", () => {
+  const TAGGED: Link = { ...ARTICLE, keywords: ["R&D"] };
+
+  it.each(["/link/1", "/search?q=article"])("searches for itself when selected on %s", async (path) => {
+    answers["/api/links/1"] = () => Response.json(TAGGED);
+    answers["/api/links?q=article"] = () => Response.json([TAGGED]);
+    answers["/api/links?q=R%26D"] = () => Response.json([{ ...VIDEO, keywords: ["R&D"] }]);
+    const router = open(path);
+    fireEvent.click(await screen.findByRole("link", { name: "R&D" }));
+
+    expect(await screen.findByRole("link", { name: "A video" })).toBeDefined();
+    expect(router.state.location.href).toBe("/search?q=R%26D");
+    expect(screen.getByRole<HTMLInputElement>("searchbox").value).toBe("R&D");
   });
 });

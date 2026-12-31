@@ -3,11 +3,11 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import type { Link } from "#core/link.ts";
 import { Button } from "#web/button.tsx";
 import { LinkActions } from "#web/link-actions.tsx";
+import { LinkFacts } from "#web/link-facts.tsx";
 import { LinkForm } from "#web/link-form.tsx";
 import { fetchRandomLink, linkQuery, linkTitle, updateLinkMutation } from "#web/links.ts";
 import { Notes } from "#web/notes.tsx";
 import { Player } from "#web/player.tsx";
-import { relativeDay } from "#web/relative-day.ts";
 
 export const Route = createFileRoute("/link/$linkId")({
   params: {
@@ -80,8 +80,6 @@ function EditForm({ link }: { link: Link }) {
   );
 }
 
-const viewCount = (views: number) => (views === 0 ? "No views" : views === 1 ? "1 view" : `${views} views`);
-
 function LinkDetails({ link, readAt }: { link: Link; readAt: number }) {
   const title = linkTitle(link);
 
@@ -89,24 +87,7 @@ function LinkDetails({ link, readAt }: { link: Link; readAt: number }) {
     <article className="min-w-0 space-y-4">
       <Player key={link.url} title={title} url={link.url} startTime={link.startTime} />
       <h2 className="text-xl font-bold wrap-anywhere">{title}</h2>
-      <div className="flex flex-wrap gap-x-4 text-sm text-neutral-600 dark:text-neutral-400">
-        {link.flag && <p>Flagged</p>}
-        <p>{viewCount(link.views)}</p>
-        <p>
-          {link.lastAccessed === null
-            ? "Never accessed before"
-            : `Last accessed ${relativeDay(link.lastAccessed, new Date(readAt))}`}
-        </p>
-      </div>
-      {link.keywords.length > 0 && (
-        <ul aria-label="Keywords" className="flex flex-wrap gap-2 text-sm">
-          {link.keywords.map((keyword) => (
-            <li key={keyword} className="rounded-full bg-neutral-200 px-3 py-1 wrap-anywhere dark:bg-neutral-800">
-              {keyword}
-            </li>
-          ))}
-        </ul>
-      )}
+      <LinkFacts link={link} readAt={readAt} />
       <Notes markdown={link.notes} />
       <LinkActions link={link} />
     </article>
