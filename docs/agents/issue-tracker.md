@@ -6,7 +6,7 @@ The repo is public, so keep private details out of tasks.
 
 ## Conventions
 
-- **Start from the latest `master`**: run `git fetch origin master` and work in your own worktree on it. A finished blocker unblocks a task only in a checkout that has it.
+- **Start from the latest `main`**: run `git fetch origin main` and work in your own worktree on it. A finished blocker unblocks a task only in a checkout that has it.
 - **Change tasks with the CLI**, never by hand: it keeps the history and the links between tasks correct.
 - **Guides**: for task-writing guidance, run `backlog agent-instructions <guide>` (`task-creation`, `task-execution`, `task-finalization` or `records`). The rules in this file win.
 - **Create**: `backlog task create "<title>" -d "<body>" --ac "<criterion>" -l <label>`. Add `-p <parent id>` for a child task.
@@ -23,7 +23,7 @@ The repo is public, so keep private details out of tasks.
 - **Ask the owner**: `backlog task ask <id> "<question>"`. `task answer <id> <n> "<answer>"` records the reply.
 - **Board**: the owner runs `backlog browser`.
 
-Commit a task's change with the work it describes, and name the task (`TASK-8`) in the commit body. A task change reaches other machines when it is on `master`; on this machine, the CLI also reads the other worktrees.
+Commit a task's change with the work it describes, and name the task (`TASK-8`) in the commit body. A task change reaches other machines when it is on `main`; on this machine, the CLI also reads the other worktrees.
 
 ## What stays on GitHub
 

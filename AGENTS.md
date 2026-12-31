@@ -1,6 +1,6 @@
 # Reminders
 
-The default branch is `master`; there is no `main`.
+The default branch is `main`; there is no `master`.
 
 Use bun for every install and script; `bun.lock` is the only lockfile.
 
