@@ -100,7 +100,7 @@ export function LinkForm({ label, saved, isUrlRequired, mutation, onSaved }: Lin
       {keywords.isError && <p>Couldn't load your existing keywords. You can still type them.</p>}
       <NotesField markdown={fields.notes} onChange={(notes) => edit({ notes })} />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Button type="submit" color="main" isPending={save.isPending}>
+        <Button type="submit" color="main" shortcut="save" isPending={save.isPending}>
           Save
         </Button>
         {save.isPending && <output>Saving…</output>}

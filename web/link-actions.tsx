@@ -21,6 +21,7 @@ function FlagButton({ link }: { link: Link }) {
   return (
     <>
       <Button
+        shortcut="flag"
         isPending={update.isPending}
         onClick={() => {
           if (!update.isPending) update.mutate({ flag: !link.flag });
@@ -66,6 +67,7 @@ function DeleteButton({ link }: { link: Link }) {
   return (
     <>
       <Button
+        shortcut="delete"
         onClick={() => {
           // A reset would drop the running delete, and its result with it.
           if (!remove.isPending) remove.reset();

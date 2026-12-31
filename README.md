@@ -10,6 +10,7 @@ You need [bun](https://bun.sh) and Node 26. You do not need a Cloudflare account
 
 ```sh
 bun install
+bunx playwright install chromium --only-shell   # the browser for the tests
 bun run dev      # the site and the Worker on http://localhost:5173, with a local D1 database
 bun run check    # format, lint, types and tests
 ```

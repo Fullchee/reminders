@@ -59,7 +59,7 @@ function RandomButton({ linkId }: { linkId: number }) {
 
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <Button color="main" isPending={random.isPending} onClick={showRandomLink}>
+      <Button color="main" shortcut="random" isPending={random.isPending} onClick={showRandomLink}>
         Random
       </Button>
       {random.isPending && <output>Finding another link…</output>}

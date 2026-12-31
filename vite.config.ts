@@ -4,6 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite-plus";
+import { playwright } from "vite-plus/test/browser-playwright";
 
 const webRoot = path.join(import.meta.dirname, "web");
 
@@ -51,7 +52,27 @@ export default defineConfig({
     options: { typeAware: true, typeCheck: true, denyWarnings: true, reportUnusedDisableDirectives: "error" },
   },
   test: {
-    root: import.meta.dirname,
-    include: ["{scripts,src,web,worker}/**/*.test.{ts,tsx}"],
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "unit",
+          root: import.meta.dirname,
+          include: ["{scripts,src,web,worker}/**/*.test.{ts,tsx}"],
+          exclude: ["**/*.browser.test.tsx"],
+        },
+      },
+      {
+        extends: true,
+        // Vite must find every package at the start: one that it finds later reloads the page and breaks the tests.
+        optimizeDeps: { entries: ["**/*.tsx"] },
+        test: {
+          name: "browser",
+          root: import.meta.dirname,
+          include: ["web/**/*.browser.test.tsx"],
+          browser: { enabled: true, headless: true, provider: playwright(), instances: [{ browser: "chromium" }] },
+        },
+      },
+    ],
   },
 });

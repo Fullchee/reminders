@@ -10,3 +10,6 @@ coverage/
 *.tsbuildinfo
 CLAUDE.local.md
 .claude/worktrees/
+
+# Screenshots of failed browser tests
+.vitest/
