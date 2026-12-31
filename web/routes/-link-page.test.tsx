@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { onlineManager } from "@tanstack/react-query";
 import { RouterProvider, createMemoryHistory } from "@tanstack/react-router";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
@@ -37,6 +38,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  onlineManager.setOnline(true);
   vi.unstubAllGlobals();
 });
 
@@ -121,6 +123,17 @@ describe("Random button", () => {
       "Couldn't reach Reminders. Check your connection, then reload the page.",
     );
     expect(screen.getByRole("heading", { name: "An article" })).toBeDefined();
+  });
+
+  it("shows an error when the device is offline", async () => {
+    answers["/api/links/1"] = () => Response.json(ARTICLE);
+    answers["/api/links/random?except=1"] = () => Promise.reject(new TypeError("Failed to fetch"));
+    open("/link/1");
+    await screen.findByRole("heading", { name: "An article" });
+    onlineManager.setOnline(false);
+    await clickRandom();
+
+    expect((await screen.findByRole("alert")).textContent).toContain("Check your connection");
   });
 
   it("leaves the address of a link that does not exist", async () => {

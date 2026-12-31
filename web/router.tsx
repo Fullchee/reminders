@@ -11,7 +11,13 @@ const shouldRetry = (failures: number, error: Error) =>
   failures < MAX_RETRIES && !(error instanceof ApiError && error.status < 500);
 
 export function createAppRouter(options: { history?: RouterHistory } = {}) {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: shouldRetry } } });
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      // By default an offline request waits without an error, then runs when the connection returns.
+      queries: { networkMode: "always", retry: shouldRetry },
+      mutations: { networkMode: "always" },
+    },
+  });
 
   return createRouter({
     ...options,
