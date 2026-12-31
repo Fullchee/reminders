@@ -1,0 +1,24 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "reminders",
+  "main": "worker/index.ts",
+  // Never later than the date in the installed workerd version, or the dev server refuses to start.
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // Access guards only the workers.dev hostname; preview URLs would bypass it.
+  "preview_urls": false,
+  "assets": {
+    "directory": "dist/client",
+    "not_found_handling": "single-page-application",
+    // Static files skip the Worker; only the API needs the Access check and the database.
+    "run_worker_first": ["/api/*"],
+  },
+  "d1_databases": [
+    // Local D1 needs no database_id.
+    { "binding": "DB", "database_name": "reminders" },
+  ],
+  // Empty until Access is set up; the Worker rejects every request while they are.
+  // OWNER_EMAIL is a secret (`wrangler secret put OWNER_EMAIL`), because the repo is public.
+  "vars": { "ACCESS_TEAM_DOMAIN": "", "ACCESS_AUD": "" },
+  "observability": { "enabled": true },
+}

@@ -1,6 +1,6 @@
 # Issue tracker: Backlog.md
 
-Tasks and specs for this repo are Markdown files in `backlog/tasks/`, managed with the [Backlog.md](https://github.com/MrLesk/Backlog.md) CLI. Run it as `npm run -s backlog -- <command>`; the examples below shorten that to `backlog`. Never use `npx backlog`: that is another package.
+Tasks and specs for this repo are Markdown files in `backlog/tasks/`, managed with the [Backlog.md](https://github.com/MrLesk/Backlog.md) CLI. Run it as `bun run --silent backlog <command>`; the examples below shorten that to `backlog`. Never install the package named `backlog`: it is another tool.
 
 The repo is public, so keep private details out of tasks.
 

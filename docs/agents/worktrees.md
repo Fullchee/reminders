@@ -2,4 +2,4 @@
 
 Prepare a new worktree from its root:
 
-1. `npm ci`: installs the Backlog.md CLI from `package-lock.json`.
+1. `bun install --frozen-lockfile`: installs the packages from `bun.lock`, the Backlog.md CLI included.

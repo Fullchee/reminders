@@ -2,10 +2,45 @@
   "name": "reminders",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
+  "imports": {
+    "#core/*": "./src/core/*",
+    "#web/*": "./web/*",
+    "#worker/*": "./worker/*"
+  },
   "scripts": {
-    "backlog": "backlog"
+    "backlog": "backlog",
+    "build": "vp build",
+    "check": "vp check && vp test run",
+    "dev": "vp dev",
+    "format": "vp fmt"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.108.7",
+    "@tanstack/react-router": "^1.170.46",
+    "jose": "^6.2.18",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "backlog.md": "2.0.6"
+    "@cloudflare/vite-plugin": "^1.70.2",
+    "@cloudflare/workers-types": "^5.20261223.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/router-plugin": "^1.170.3",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "backlog.md": "2.0.6",
+    "happy-dom": "^21.0.4",
+    "tailwindcss": "^4.3.5",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8000",
+    "vite-plus": "1.7.0",
+    "wrangler": "^4.168.0"
+  },
+  "overrides": {
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8000"
   }
 }
