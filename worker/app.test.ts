@@ -1,5 +1,6 @@
 import path from "node:path";
-import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair } from "jose";
+import { SignJWT, createLocalJWKSet, errors, exportJWK, generateKeyPair } from "jose";
+import type { JWTVerifyGetKey } from "jose";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { getPlatformProxy } from "wrangler";
 import { handleRequest } from "#worker/app.ts";
@@ -33,11 +34,11 @@ async function setUp() {
       .setExpirationTime(expires)
       .sign(key);
 
-  const get = (url: string, token?: string, env: Partial<Env> = {}) =>
+  const get = (url: string, token?: string, env: Partial<Env> = {}, keys: JWTVerifyGetKey = keySet) =>
     handleRequest(
       new Request(url, token === undefined ? {} : { headers: { "Cf-Access-Jwt-Assertion": token } }),
       { ...configured, ...env },
-      () => keySet,
+      () => keys,
     );
 
   return { platform, sign, get, strangerKey: stranger.privateKey };
@@ -86,6 +87,20 @@ describe("Cloudflare Access check", () => {
 
   it("rejects a token that the team did not sign", async () => {
     expect((await ctx.get(LIVE, await ctx.sign({}, ctx.strangerKey))).status).toBe(401);
+  });
+
+  it("rejects a token that is not a JWT", async () => {
+    expect((await ctx.get(LIVE, "not-a-token")).status).toBe(401);
+  });
+
+  it.each([
+    ["the network fails", new TypeError("fetch failed")],
+    ["Access answers with an error page", new errors.JOSEError("Expected 200 OK")],
+    ["Access is too slow", new errors.JWKSTimeout()],
+  ])("fails instead of blaming the token when %s during the key download", async (_name, failure) => {
+    const token = await ctx.sign();
+
+    await expect(ctx.get(LIVE, token, {}, () => Promise.reject(failure))).rejects.toBe(failure);
   });
 
   it("forbids a signed-in person who is not the owner", async () => {

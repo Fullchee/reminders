@@ -1,4 +1,4 @@
-import { createRemoteJWKSet, jwtVerify } from "jose";
+import { createRemoteJWKSet, errors, jwtVerify } from "jose";
 import type { JWTVerifyGetKey } from "jose";
 import type { Env } from "#worker/env.ts";
 import { errorResponse } from "#worker/error-response.ts";
@@ -24,6 +24,10 @@ function isLocalDev(url: URL) {
   return url.hostname === "localhost" || url.hostname === "127.0.0.1";
 }
 
+const KEY_DOWNLOAD_ERRORS = new Set([errors.JOSEError.code, errors.JWKSTimeout.code, errors.JWKSInvalid.code]);
+
+const isBadToken = (error: unknown) => error instanceof errors.JOSEError && !KEY_DOWNLOAD_ERRORS.has(error.code);
+
 async function signedInEmail(token: string, teamDomain: string, audience: string, keySetFor: KeySetFor) {
   try {
     const { payload } = await jwtVerify(token, keySetFor(teamDomain), {
@@ -33,8 +37,11 @@ async function signedInEmail(token: string, teamDomain: string, audience: string
     });
 
     return typeof payload["email"] === "string" ? payload["email"] : null;
-  } catch {
-    return null;
+  } catch (error) {
+    if (isBadToken(error)) return null;
+
+    // Cloudflare logs an uncaught error and answers 500, which the site retries.
+    throw error;
   }
 }
 
