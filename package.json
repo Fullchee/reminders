@@ -1,0 +1,11 @@
+{
+  "name": "reminders",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "backlog": "backlog"
+  },
+  "devDependencies": {
+    "backlog.md": "2.0.6"
+  }
+}
