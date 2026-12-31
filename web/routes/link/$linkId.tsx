@@ -1,8 +1,11 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import Markdown from "react-markdown";
 import type { Link } from "#core/link.ts";
-import { fetchRandomLink, linkQuery } from "#web/links.ts";
+import { Button } from "#web/button.tsx";
+import { LinkActions } from "#web/link-actions.tsx";
+import { LinkForm } from "#web/link-form.tsx";
+import { fetchRandomLink, linkQuery, linkTitle, updateLinkMutation } from "#web/links.ts";
+import { Notes } from "#web/notes.tsx";
 import { Player } from "#web/player.tsx";
 import { relativeDay } from "#web/relative-day.ts";
 
@@ -23,7 +26,11 @@ function LinkPage() {
     <div className="mt-4 space-y-4">
       <RandomButton linkId={linkId} />
       {link.data ? (
-        <LinkDetails link={link.data} readAt={link.dataUpdatedAt} />
+        // The key gives each link its own form, so unsaved text can't move to another link.
+        <div key={linkId} className="grid gap-8 lg:grid-cols-2">
+          <LinkDetails link={link.data} readAt={link.dataUpdatedAt} />
+          <EditForm link={link.data} />
+        </div>
       ) : link.isError ? (
         <p role="alert">{link.error.message}</p>
       ) : (
@@ -52,15 +59,9 @@ function RandomButton({ linkId }: { linkId: number }) {
 
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <button
-        type="button"
-        // A disabled button would lose the keyboard focus.
-        aria-disabled={random.isPending}
-        className="min-h-11 cursor-pointer rounded-md bg-teal-800 px-5 font-semibold text-white hover:bg-teal-900 aria-disabled:opacity-60"
-        onClick={showRandomLink}
-      >
+      <Button color="main" isPending={random.isPending} onClick={showRandomLink}>
         Random
-      </button>
+      </Button>
       {random.isPending && <output>Finding another link…</output>}
       {isForThisLink && random.isError && <p role="alert">{random.error.message}</p>}
       {isForThisLink && random.data?.id === linkId && <output>This is your only link.</output>}
@@ -68,16 +69,28 @@ function RandomButton({ linkId }: { linkId: number }) {
   );
 }
 
+function EditForm({ link }: { link: Link }) {
+  return (
+    <LinkForm
+      label="Edit this link"
+      saved={{ ...link, url: link.url ?? "", startTime: String(link.startTime) }}
+      isUrlRequired={link.url !== null}
+      mutation={updateLinkMutation(link.id)}
+    />
+  );
+}
+
 const viewCount = (views: number) => (views === 0 ? "No views" : views === 1 ? "1 view" : `${views} views`);
 
 function LinkDetails({ link, readAt }: { link: Link; readAt: number }) {
-  const title = link.title || "Untitled link";
+  const title = linkTitle(link);
 
   return (
-    <article className="space-y-4">
+    <article className="min-w-0 space-y-4">
       <Player key={link.url} title={title} url={link.url} startTime={link.startTime} />
       <h2 className="text-xl font-bold wrap-anywhere">{title}</h2>
       <div className="flex flex-wrap gap-x-4 text-sm text-neutral-600 dark:text-neutral-400">
+        {link.flag && <p>Flagged</p>}
         <p>{viewCount(link.views)}</p>
         <p>
           {link.lastAccessed === null
@@ -94,9 +107,8 @@ function LinkDetails({ link, readAt }: { link: Link; readAt: number }) {
           ))}
         </ul>
       )}
-      <div className="prose max-w-none wrap-anywhere prose-neutral dark:prose-invert">
-        <Markdown>{link.notes}</Markdown>
-      </div>
+      <Notes markdown={link.notes} />
+      <LinkActions link={link} />
     </article>
   );
 }
