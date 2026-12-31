@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { getPlatformProxy } from "wrangler";
 import { handleRequest } from "#worker/app.ts";
 import type { Env } from "#worker/env.ts";
+import { liveServices } from "#worker/services.ts";
 
 const TEAM = "test-team.cloudflareaccess.com";
 const AUD = "test-audience";
@@ -38,7 +39,7 @@ async function setUp() {
     handleRequest(
       new Request(url, token === undefined ? {} : { headers: { "Cf-Access-Jwt-Assertion": token } }),
       { ...configured, ...env },
-      () => keys,
+      { ...liveServices, keySetFor: () => keys },
     );
 
   return { platform, sign, get, strangerKey: stranger.privateKey };

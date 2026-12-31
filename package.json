@@ -12,7 +12,7 @@
     "backlog": "backlog",
     "build": "vp build",
     "check": "vp check && vp test run",
-    "dev": "vp dev",
+    "dev": "wrangler d1 migrations apply reminders --local && vp dev",
     "format": "vp fmt"
   },
   "dependencies": {

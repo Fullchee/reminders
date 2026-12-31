@@ -15,7 +15,7 @@
   },
   "d1_databases": [
     // Local D1 needs no database_id.
-    { "binding": "DB", "database_name": "reminders" },
+    { "binding": "DB", "database_name": "reminders", "migrations_dir": "migrations" },
   ],
   // Empty until Access is set up; the Worker rejects every request while they are.
   // OWNER_EMAIL is a secret (`wrangler secret put OWNER_EMAIL`), because the repo is public.

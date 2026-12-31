@@ -1,6 +1,6 @@
 # Reminders
 
-Shows a random video, podcast or image that reminds the owner of who they want to be. It is being rebuilt: so far the site only shows that the database answers.
+Shows a random video, podcast or image that reminds the owner of who they want to be. It is being rebuilt: the API stores links, but the site only shows that the database answers.
 
 One Cloudflare Worker serves the site and its API, with a D1 (SQLite) database. The site uses React, TanStack Router, TanStack Query and Tailwind.
 
@@ -18,7 +18,8 @@ bun run check    # format, lint, types and tests
 
 - `src/core/`: logic and data shapes that the site and the Worker share.
 - `web/`: the site. Each file in `web/routes/` is one page.
-- `worker/`: the API under `/api/*`.
+- `worker/`: the API under `/api/*`. `worker/app.ts` lists the routes.
+- `migrations/`: the D1 schema. `bun run dev` applies it to the local database. Never edit an applied file; add a new one.
 
 ## Sign-in
 
