@@ -52,6 +52,6 @@ export default defineConfig({
   },
   test: {
     root: import.meta.dirname,
-    include: ["{src,web,worker}/**/*.test.{ts,tsx}"],
+    include: ["{scripts,src,web,worker}/**/*.test.{ts,tsx}"],
   },
 });
